@@ -235,6 +235,57 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#1a0a1f;min-heigh
 .ov-txt{font-size:11px;color:#6b2d6b;font-weight:700;}
 .toast{position:absolute;bottom:58px;left:12px;right:12px;background:#6b2d6b;color:#fff;font-size:10px;padding:8px 13px;border-radius:10px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;font-weight:600;}
 .toast.show{opacity:1;}
+
+/* ── DASHBOARD SOFIA ─── */
+.db-body{background:#fdf5fb;padding:13px;flex:1;overflow-y:auto;}
+.db-greeting{background:var(--nc,#6b2d6b);border-radius:13px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.db-hi{color:#fff;font-size:13px;font-weight:700;}
+.db-hi-sub{color:#f0d0ec;font-size:9px;margin-top:2px;}
+.db-avatar{width:36px;height:36px;border-radius:50%;background:var(--ac,#f4a7d0);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.db-kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px;}
+.db-kpi{background:#fff;border:.5px solid #d8a8d0;border-radius:11px;padding:9px 7px;text-align:center;}
+.db-kpi-num{font-size:20px;font-weight:700;color:#6b2d6b;}
+.db-kpi-lbl{font-size:8px;color:#9a5a8a;margin-top:1px;}
+.db-kpi-delta{font-size:8px;margin-top:2px;font-weight:700;}
+.db-kpi-delta.up{color:#2a9060;}
+.db-kpi-delta.neu{color:#9a7a9a;}
+.db-prog-wrap{background:#fff;border:.5px solid #d8a8d0;border-radius:11px;padding:11px 13px;margin-bottom:12px;}
+.db-prog-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.db-prog-title{font-size:10px;font-weight:700;color:#4a1a4a;}
+.db-prog-pct{font-size:10px;font-weight:700;color:var(--ac,#f4a7d0);}
+.db-bar{height:6px;background:#f0d0ec;border-radius:4px;overflow:hidden;margin-bottom:7px;}
+.db-bar-fill{height:100%;border-radius:4px;background:var(--nc,#6b2d6b);transition:width .6s ease;}
+.db-mats-row{display:flex;gap:5px;flex-wrap:wrap;}
+.db-mat-tag{font-size:8px;padding:2px 7px;border-radius:9px;font-weight:700;}
+.db-notif{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 11px;margin-bottom:6px;display:flex;align-items:flex-start;gap:9px;cursor:pointer;transition:border-color .15s;}
+.db-notif:hover{border-color:#6b2d6b;}
+.db-notif-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.db-notif-title{font-size:10px;font-weight:700;color:#3d1a3d;line-height:1.3;}
+.db-notif-sub{font-size:9px;color:#9a5a8a;margin-top:2px;}
+.db-notif-time{font-size:8px;color:#b87aaa;margin-left:auto;flex-shrink:0;}
+.db-task-item{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:9px;}
+.db-task-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.db-task-name{font-size:10px;color:#3d1a3d;font-weight:600;flex:1;}
+.db-task-badge{font-size:8px;padding:2px 7px;border-radius:8px;font-weight:700;}
+.db-sc-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.db-sc{background:var(--nc,#6b2d6b);border-radius:11px;padding:10px 9px;border:none;cursor:pointer;text-align:left;transition:opacity .15s;}
+.db-sc:hover{opacity:.88;}
+.db-sc:active{transform:scale(.97);}
+.db-sc-icon{font-size:16px;margin-bottom:4px;}
+.db-sc-name{color:#fff;font-size:10px;font-weight:700;}
+.db-sc-sub{color:#f0d0ec;font-size:8px;margin-top:1px;}
+.db-analytics{background:#fff;border:.5px solid #d8a8d0;border-radius:11px;padding:11px 13px;margin-bottom:12px;}
+.db-chart-row{display:flex;align-items:flex-end;gap:4px;height:44px;margin:8px 0 4px;}
+.db-bar-col{flex:1;border-radius:3px 3px 0 0;background:var(--ac,#f4a7d0);opacity:.65;min-height:4px;cursor:pointer;transition:opacity .2s;}
+.db-bar-col:hover{opacity:1;}
+.db-bar-col.act{opacity:1;background:var(--nc,#6b2d6b);}
+.db-chart-lbl-row{display:flex;gap:4px;}
+.db-chart-lbl{flex:1;text-align:center;font-size:7px;color:#b87aaa;}
+.db-recent-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid #f5e8f2;}
+.db-recent-item:last-child{border-bottom:none;}
+.db-recent-icon{font-size:12px;flex-shrink:0;}
+.db-recent-text{font-size:10px;color:#3d1a3d;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.db-recent-time{font-size:8px;color:#b87aaa;flex-shrink:0;}
 </style>
 
 <div style="display:flex;justify-content:center;padding:1rem 0;">
@@ -244,7 +295,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#1a0a1f;min-heigh
 <div class="screen active" id="s-index">
   <div class="nav">
     <div><div class="nav-logo">SOF<span style="color:var(--ac,#f4a7d0)">-IA</span></div><div class="nav-sub" id="nav-sub">Didáctica General</div></div>
-    <div class="nav-tabs"><button class="nav-tab active">Dashboard</button><button class="nav-tab">Materias</button></div>
+    <div class="nav-tabs"><button class="nav-tab active" id="tab-dash" onclick="switchTab('dash')">Dashboard</button><button class="nav-tab" id="tab-mat" onclick="switchTab('mat')">Materias</button></div>
   </div>
   <div class="hero">
     <div class="bot-wrap">
@@ -287,6 +338,76 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#1a0a1f;min-heigh
       <div class="mic-status" id="hero-st"></div>
     </div>
   </div>
+  <!-- DASHBOARD VIEW -->
+  <div id="view-dash" class="db-body" style="display:none">
+    <div class="db-greeting">
+      <div><div class="db-hi" id="db-hi">Buenos días 🌸</div><div class="db-hi-sub" id="db-area-lbl">Materia: Didáctica General</div></div>
+      <div class="db-avatar">🌸</div>
+    </div>
+
+    <div class="slabel">Rendimiento</div>
+    <div class="db-kpi-row">
+      <div class="db-kpi"><div class="db-kpi-num" id="kpi-q">0</div><div class="db-kpi-lbl">Consultas</div><div class="db-kpi-delta neu" id="kpi-qd">sesión activa</div></div>
+      <div class="db-kpi"><div class="db-kpi-num" id="kpi-d">0</div><div class="db-kpi-lbl">Textos</div><div class="db-kpi-delta neu" id="kpi-dd">cargados</div></div>
+      <div class="db-kpi"><div class="db-kpi-num" id="kpi-s">—</div><div class="db-kpi-lbl">Últ. quiz</div><div class="db-kpi-delta neu" id="kpi-sd">sin datos</div></div>
+    </div>
+
+    <div class="db-prog-wrap">
+      <div class="db-prog-hd"><span class="db-prog-title">Progreso de sesión</span><span class="db-prog-pct" id="db-pct">0%</span></div>
+      <div class="db-bar"><div class="db-bar-fill" id="db-fill" style="width:0%"></div></div>
+      <div class="db-mats-row" id="db-mats-row"></div>
+    </div>
+
+    <div class="slabel">Notificaciones</div>
+    <div class="db-notif" onclick="enviar('¿Cuáles son las tendencias actuales en didáctica y pedagogía en México?')">
+      <div class="db-notif-icon" style="background:#f5e0f0">📚</div>
+      <div><div class="db-notif-title">Nueva corriente pedagógica</div><div class="db-notif-sub">Aprendizaje basado en proyectos · SEP 2025</div></div>
+      <div class="db-notif-time">Hoy</div>
+    </div>
+    <div class="db-notif" onclick="enviar('¿Qué dice el nuevo plan de estudios de la SEP 2025?')">
+      <div class="db-notif-icon" style="background:#faeeda">⚠️</div>
+      <div><div class="db-notif-title">Actualización Plan SEP</div><div class="db-notif-sub">Nuevo currículo de educación básica</div></div>
+      <div class="db-notif-time">Ayer</div>
+    </div>
+    <div class="db-notif" onclick="goTo('s-index','s-docs')">
+      <div class="db-notif-icon" style="background:#e8f8ee">📁</div>
+      <div><div class="db-notif-title" id="db-notif-txt">Sin textos pendientes</div><div class="db-notif-sub" id="db-notif-sub">Sube lecturas para análisis pedagógico</div></div>
+      <div class="db-notif-time">—</div>
+    </div>
+
+    <div class="slabel">Estado de tareas</div>
+    <div class="db-task-item"><div class="db-task-dot" style="background:#2a9060"></div><div class="db-task-name">Iniciar sesión de estudio</div><span class="db-task-badge" style="background:#e0f8f0;color:#1a6040">Completado</span></div>
+    <div class="db-task-item"><div class="db-task-dot" style="background:#c07010"></div><div class="db-task-name">Subir texto para análisis</div><span class="db-task-badge" id="task-docs" style="background:#faeeda;color:#6a3800">Pendiente</span></div>
+    <div class="db-task-item"><div class="db-task-dot" style="background:#a03060"></div><div class="db-task-name">Completar cuestionario</div><span class="db-task-badge" id="task-quiz" style="background:#ffeef5;color:#7a1a3a">Pendiente</span></div>
+    <div class="db-task-item"><div class="db-task-dot" style="background:#6b2d6b"></div><div class="db-task-name">Generar flashcards</div><span class="db-task-badge" id="task-flash" style="background:#f5e0f0;color:#4a1a4a">Pendiente</span></div>
+
+    <div class="slabel">Acceso rápido</div>
+    <div class="db-sc-row">
+      <button class="db-sc" onclick="enviar('Explícame una estrategia didáctica constructivista para nivel secundaria')"><div class="db-sc-icon">💬</div><div class="db-sc-name">Nueva consulta</div><div class="db-sc-sub">Didáctica · Pedagogía</div></button>
+      <button class="db-sc" onclick="goTo('s-index','s-docs')"><div class="db-sc-icon">📄</div><div class="db-sc-name">Subir texto</div><div class="db-sc-sub">Analizar con IA</div></button>
+      <button class="db-sc" onclick="goTo('s-index','s-flash')"><div class="db-sc-icon">🃏</div><div class="db-sc-name">Flashcards</div><div class="db-sc-sub">Repaso inteligente</div></button>
+      <button class="db-sc" onclick="goTo('s-index','s-quiz')"><div class="db-sc-icon">📝</div><div class="db-sc-name">Cuestionario</div><div class="db-sc-sub">Test con IA</div></button>
+    </div>
+
+    <div class="db-analytics">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:10px;font-weight:700;color:#4a1a4a">Actividad semanal</span>
+        <span style="font-size:8px;color:#9a5a8a" id="db-total-lbl">0 acciones</span>
+      </div>
+      <div class="db-chart-row" id="db-chart"></div>
+      <div class="db-chart-lbl-row">
+        <span class="db-chart-lbl">L</span><span class="db-chart-lbl">M</span><span class="db-chart-lbl">X</span>
+        <span class="db-chart-lbl">J</span><span class="db-chart-lbl">V</span><span class="db-chart-lbl">S</span>
+        <span class="db-chart-lbl" id="db-hoy-lbl">D</span>
+      </div>
+    </div>
+
+    <div class="slabel">Actividad reciente</div>
+    <div style="background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:5px 11px" id="db-recent"></div>
+  </div>
+
+  <!-- MAIN VIEW (hero + herramientas) -->
+  <div id="view-main" style="display:flex;flex-direction:column;flex:1;">
   <div class="body">
     <div class="slabel">Herramientas</div>
     <div class="grid2">
@@ -325,6 +446,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#1a0a1f;min-heigh
       <div class="mo" data-v="tecnoed"><div class="mo-dot" style="background:#1a5e8b"></div><div><div class="mo-name">Tecnología Educativa</div><div class="mo-desc">TIC · Aula virtual · Recursos</div></div></div>
     </div>
   </div>
+  </div><!-- /view-main -->
 </div>
 
 <!-- CHAT -->
@@ -486,7 +608,14 @@ var fcIndex=0;
 var quizAnswered=0,quizCorrect=0,quizTotal=0;
 
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2400);}
-function goTo(a,b){document.getElementById(a).classList.remove('active');document.getElementById(b).classList.add('active');}
+function goTo(a,b){
+  document.getElementById(a).classList.remove('active');
+  document.getElementById(b).classList.add('active');
+  if(b==='s-index'){
+    var vd=document.getElementById('view-dash');
+    if(vd&&vd.style.display!=='none') refreshDashboard();
+  }
+}
 
 function setMateria(v){
   var m=MATERIAS[v];if(!m)return;
@@ -672,6 +801,10 @@ async function generarFlashcards(){
     document.getElementById('flash-loading').style.display='none';
     document.getElementById('flash-content').style.display='block';
     fcRender();
+    addRecent('🃏','Flashcards generadas ('+flashcards.length+' tarjetas)');
+    document.getElementById('task-flash').textContent='Completado';
+    document.getElementById('task-flash').style.background='#e0f8f0';
+    document.getElementById('task-flash').style.color='#1a6040';
   }catch(e){
     document.getElementById('flash-loading').style.display='none';
     document.getElementById('flash-empty').style.display='block';
@@ -737,8 +870,111 @@ function quizSelect(el){
     document.getElementById('quiz-pts').textContent=quizCorrect+'/'+quizTotal;
     document.getElementById('quiz-score').style.display='block';
     document.getElementById('quiz-retry').style.display='flex';
+    DB_QUIZ_SCORE = quizCorrect+'/'+quizTotal;
+    addRecent('📝','Cuestionario: '+DB_QUIZ_SCORE+' correctas');
+    document.getElementById('task-quiz').textContent='Completado';
+    document.getElementById('task-quiz').style.background='#e0f8f0';
+    document.getElementById('task-quiz').style.color='#1a6040';
   }
 }
+
+/* ── DASHBOARD JS ─────────────────────────── */
+var DB_ACT=[2,4,3,6,5,1,0];
+var DB_TODAY=new Date().getDay();
+var DB_MATS_VISITED=new Set(['didactica']);
+var DB_RECENT=[];
+var DB_CONSULTAS=0;
+var DB_QUIZ_SCORE=null;
+
+function getGreeting(){var h=new Date().getHours();return h<12?'Buenos días 🌸':h<19?'Buenas tardes 🌸':'Buenas noches 🌸';}
+
+function addRecent(icon,text){
+  var t=new Date();
+  var time=t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');
+  DB_RECENT.unshift({icon:icon,text:text,time:time});
+  if(DB_RECENT.length>8)DB_RECENT.pop();
+  var todayIdx=(new Date().getDay()+6)%7;
+  DB_ACT[todayIdx]=(DB_ACT[todayIdx]||0)+1;
+}
+
+function refreshDashboard(){
+  document.getElementById('db-hi').textContent=getGreeting();
+  var m=MATERIAS[currentMateria];
+  if(m)document.getElementById('db-area-lbl').textContent='Materia: '+m.name.replace(/^[^\s]+\s/,'');
+
+  document.getElementById('kpi-q').textContent=DB_CONSULTAS;
+  document.getElementById('kpi-d').textContent=DOCS.length;
+  if(DB_CONSULTAS>0){document.getElementById('kpi-qd').textContent='+'+DB_CONSULTAS+' hoy';document.getElementById('kpi-qd').className='db-kpi-delta up';}
+  if(DOCS.length>0){document.getElementById('kpi-dd').textContent=DOCS.length+' en biblioteca';document.getElementById('kpi-dd').className='db-kpi-delta up';}
+  if(DB_QUIZ_SCORE){document.getElementById('kpi-s').textContent=DB_QUIZ_SCORE;document.getElementById('kpi-sd').textContent='último test';document.getElementById('kpi-sd').className='db-kpi-delta up';}
+
+  var steps=0;
+  if(DB_CONSULTAS>0)steps++;
+  if(DOCS.length>0)steps++;
+  if(DB_QUIZ_SCORE)steps++;
+  if(DB_MATS_VISITED.size>1)steps++;
+  var pct=Math.round((steps/4)*100);
+  document.getElementById('db-pct').textContent=pct+'%';
+  document.getElementById('db-fill').style.width=pct+'%';
+
+  var mr=document.getElementById('db-mats-row');mr.innerHTML='';
+  var matColors={didactica:{bg:'#f5e0f0',c:'#4a1a4a'},psicoed:{bg:'#dce8ff',c:'#1a2a8a'},curriculum:{bg:'#e0f5e8',c:'#1a5030'},inclusion:{bg:'#faeeda',c:'#5a3000'},tecnoed:{bg:'#dce8ff',c:'#1a3a8a'}};
+  DB_MATS_VISITED.forEach(function(v){
+    var mc=matColors[v]||{bg:'#f5e0f0',c:'#4a1a4a'};
+    var mn=MATERIAS[v]?MATERIAS[v].name.replace(/^[^\s]+\s/,''):v;
+    var t=document.createElement('span');t.className='db-mat-tag';t.style.background=mc.bg;t.style.color=mc.c;t.textContent=mn;mr.appendChild(t);
+  });
+
+  if(DOCS.length>0){document.getElementById('db-notif-txt').textContent=DOCS.length+' texto'+(DOCS.length!==1?'s':'')+' cargado'+(DOCS.length!==1?'s':'');document.getElementById('db-notif-sub').textContent='Listos para análisis pedagógico';}
+  if(DOCS.length>0){document.getElementById('task-docs').textContent='Completado';document.getElementById('task-docs').style.background='#e0f8f0';document.getElementById('task-docs').style.color='#1a6040';}
+
+  var chart=document.getElementById('db-chart');chart.innerHTML='';
+  var todayIdx=(new Date().getDay()+6)%7;
+  var max=Math.max.apply(null,DB_ACT)||1;
+  DB_ACT.forEach(function(v,i){var col=document.createElement('div');col.className='db-bar-col'+(i===todayIdx?' act':'');col.style.height=Math.max(Math.round((v/max)*44),4)+'px';chart.appendChild(col);});
+  document.getElementById('db-total-lbl').textContent=DB_ACT.reduce(function(a,b){return a+b;},0)+' acciones';
+  var dnames=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];document.getElementById('db-hoy-lbl').textContent=dnames[todayIdx];
+
+  var rl=document.getElementById('db-recent');
+  rl.innerHTML=DB_RECENT.length===0?'<div style="text-align:center;padding:10px;color:#b87aaa;font-size:9px">Sin actividad aún. ¡Empieza tu sesión!</div>':DB_RECENT.map(function(r){return '<div class="db-recent-item"><span class="db-recent-icon">'+r.icon+'</span><span class="db-recent-text">'+r.text+'</span><span class="db-recent-time">'+r.time+'</span></div>';}).join('');
+}
+
+function switchTab(tab){
+  var td=document.getElementById('tab-dash'),tm=document.getElementById('tab-mat');
+  var vd=document.getElementById('view-dash'),vm=document.getElementById('view-main');
+  var hero=document.querySelector('#s-index .hero');
+  if(tab==='dash'){
+    td.classList.add('active');tm.classList.remove('active');
+    vd.style.display='block';vm.style.display='none';
+    if(hero)hero.style.display='none';
+    refreshDashboard();
+  }else{
+    tm.classList.add('active');td.classList.remove('active');
+    vd.style.display='none';vm.style.display='flex';
+    if(hero)hero.style.display='block';
+  }
+}
+
+var _enviarOrig=enviar;
+enviar=function(txt){
+  txt=(txt||'').trim();if(!txt)return;
+  DB_CONSULTAS++;
+  DB_MATS_VISITED.add(currentMateria);
+  addRecent('💬',txt.length>42?txt.slice(0,42)+'…':txt);
+  _enviarOrig(txt);
+};
+
+var _setMateriaOrig=setMateria;
+setMateria=function(v){
+  _setMateriaOrig(v);
+  DB_MATS_VISITED.add(v);
+};
+
+var _handleFilesOrig=handleFiles;
+handleFiles=function(files){
+  _handleFilesOrig(files);
+  Array.from(files).forEach(function(f){addRecent('📄','Texto cargado: '+f.name);});
+};
 
 /* SPEECH */
 function setupSpeech(micEl,inputEl,statusEl){
