@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sof-IA — Asistente Pedagógica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+::-webkit-scrollbar{display:none;}
+body{font-family:system-ui,-apple-system,sans-serif;background:#1a0a1f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.phone{width:300px;min-height:620px;background:#fff;border-radius:32px;border:2px solid #d8a8d0;overflow:hidden;position:relative;box-shadow:0 8px 48px rgba(107,45,107,0.35);}
+.screen{display:none;flex-direction:column;min-height:620px;}
+.screen.active{display:flex;}
+
+/* NAV */
+.nav{background:var(--nc,#6b2d6b);padding:11px 14px;display:flex;align-items:center;gap:8px;}
+.nav-logo{color:#fff;font-size:13px;font-weight:700;letter-spacing:1px;}
+.nav-sub{color:#f0d0ec;font-size:9px;margin-top:1px;}
+.nav-tabs{display:flex;gap:2px;margin-left:auto;}
+.nav-tab{color:#f0d0ec;font-size:10px;padding:4px 9px;border-radius:6px;cursor:pointer;border:none;background:none;}
+.nav-tab.active{background:rgba(255,255,255,.18);color:#fff;}
+.nav-back{color:#f0d0ec;font-size:16px;background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;}
+.nav-center{flex:1;text-align:center;}
+.nav-center .t{color:#fff;font-size:12px;font-weight:700;}
+.nav-center .s{color:#f0d0ec;font-size:9px;}
+
+/* HERO */
+.hero{background:var(--nc,#6b2d6b);padding:16px 16px 20px;text-align:center;transition:background .3s;}
+.hero h1{color:#fff;font-size:21px;font-weight:700;letter-spacing:3px;margin-top:8px;}
+.h1a{color:var(--ac,#f4a7d0);}
+.hero-sub{color:rgba(255,255,255,.6);font-size:9px;letter-spacing:2px;margin-top:3px;}
+.bot-wrap{position:relative;width:70px;height:70px;margin:0 auto;}
+.bot-ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--ac,#f4a7d0);opacity:.35;animation:ring-pulse 2.2s ease-in-out infinite;}
+@keyframes ring-pulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.1);opacity:.1}}
+
+/* ASK BAR */
+.ask-wrap{margin:13px 0 0;}
+.ask-row{display:flex;align-items:center;background:rgba(255,255,255,.11);border-radius:25px;border:1.5px solid rgba(244,167,208,.45);overflow:hidden;}
+.ask-row input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:11px;padding:10px 13px;min-width:0;}
+.ask-row input::placeholder{color:rgba(255,255,255,.45);}
+.ask-btns{display:flex;align-items:center;padding-right:6px;gap:3px;}
+.mic-btn{background:none;border:none;cursor:pointer;padding:5px;border-radius:50%;display:flex;transition:background .2s;}
+.mic-btn:hover{background:rgba(255,255,255,.1);}
+.mic-btn svg{width:15px;height:15px;fill:var(--ac,#f4a7d0);}
+.mic-btn.listening svg{fill:#ff6b9d;animation:mic-pulse .7s infinite alternate;}
+@keyframes mic-pulse{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.2)}}
+.send-hero{background:var(--ac,#f4a7d0);border:none;cursor:pointer;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-hero svg{width:11px;height:11px;fill:#fff;}
+.mic-hint{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;}
+.mic-hint span{font-size:9px;color:rgba(255,255,255,.42);}
+.mic-status{font-size:9px;color:var(--ac,#f4a7d0);min-height:12px;text-align:center;margin-top:3px;}
+
+/* BODY */
+.body{background:#fdf5fb;padding:13px;flex:1;overflow-y:auto;}
+.slabel{font-size:9px;font-weight:700;color:#7a3a7a;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.slabel::after{content:'';flex:1;height:1px;background:#e8c9e0;}
+
+/* TOOL CARDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.tool-card{background:var(--nc,#6b2d6b);border-radius:13px;padding:12px 10px;cursor:pointer;border:none;text-align:left;width:100%;transition:transform .15s,opacity .15s;position:relative;overflow:hidden;}
+.tool-card:hover{transform:translateY(-1px);opacity:.92;}
+.tool-card:active{transform:scale(.97);}
+.tc-badge{position:absolute;top:8px;right:8px;background:var(--ac,#f4a7d0);color:#3d1a3d;font-size:7px;font-weight:700;padding:2px 5px;border-radius:8px;}
+.tc-icon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:7px;}
+.tc-icon svg{width:15px;height:15px;fill:#fff;}
+.tc-name{color:#fff;font-size:11px;font-weight:700;}
+.tc-sub{color:#f0d0ec;font-size:9px;margin-top:2px;}
+
+/* MATERIA DROPDOWN */
+.mat-btn{width:100%;background:#fff;border:.5px solid #d8a8d0;border-radius:12px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .2s;}
+.mat-btn:hover{border-color:#6b2d6b;}
+.mat-name{font-size:12px;font-weight:700;color:#4a1a4a;}
+.mat-sub{font-size:9px;color:#9a5a8a;margin-top:1px;}
+.mat-chev{font-size:14px;color:#6b2d6b;transition:transform .2s;}
+.mat-btn.open .mat-chev{transform:rotate(180deg);}
+.mat-dd{background:#fff;border:.5px solid #d8a8d0;border-radius:12px;margin-top:4px;overflow:hidden;display:none;}
+.mat-dd.open{display:block;}
+.mo{display:flex;align-items:center;gap:10px;padding:9px 13px;cursor:pointer;border-bottom:.5px solid #f5e8f2;transition:background .15s;}
+.mo:last-child{border-bottom:none;}
+.mo:hover{background:#fdf0f8;}
+.mo.sel{background:#f5e0f0;}
+.mo-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.mo-name{font-size:11px;color:#3d1a3d;font-weight:700;}
+.mo-desc{font-size:9px;color:#9a5a8a;}
+.mo-ck{margin-left:auto;font-size:12px;color:#6b2d6b;font-weight:700;}
+
+/* CHAT */
+.chat-body{background:#fdf5fb;padding:12px;flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
+.chat-pill{align-self:center;background:#f0d0ec;border:.5px solid #d8a8d0;border-radius:20px;font-size:9px;color:#4a1a4a;padding:3px 12px;font-weight:700;}
+.msg{display:flex;gap:7px;align-items:flex-end;}
+.msg.user{flex-direction:row-reverse;}
+.ava{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;}
+.msg.bot .ava{background:var(--nc,#6b2d6b);color:#fff;}
+.msg.user .ava{background:#e8c9e0;color:#3d1a3d;}
+.bubble{max-width:204px;padding:8px 11px;border-radius:14px;font-size:11px;line-height:1.55;}
+.msg.bot .bubble{background:#fff;border:.5px solid #d8a8d0;color:#3d1a3d;border-bottom-left-radius:3px;}
+.msg.user .bubble{background:var(--nc,#6b2d6b);color:#fff;border-bottom-right-radius:3px;}
+.err-bubble{background:#fff0f5;border:.5px solid #f0b0c8;color:#8a1a3a;font-size:10px;padding:8px 11px;border-radius:14px;border-bottom-left-radius:3px;max-width:204px;line-height:1.5;}
+.qa-row{display:flex;gap:5px;flex-wrap:wrap;padding-left:31px;}
+.qa-btn{font-size:9px;border:.5px solid #c87ab0;color:#4a1a4a;background:#fff;border-radius:14px;padding:4px 9px;cursor:pointer;font-weight:600;transition:all .15s;}
+.qa-btn:hover{background:#6b2d6b;color:#fff;border-color:#6b2d6b;}
+.typing{display:flex;gap:4px;padding:8px 11px;background:#fff;border-radius:14px;border-bottom-left-radius:3px;border:.5px solid #d8a8d0;}
+.typing span{width:5px;height:5px;border-radius:50%;background:#c87ab0;animation:blink 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.chat-footer{background:#fff;padding:9px 11px;border-top:.5px solid #e8c9e0;display:flex;gap:7px;align-items:center;}
+.chat-footer input{flex:1;border:.5px solid #d8a8d0;border-radius:18px;padding:7px 11px;font-size:10px;background:#fdf5fb;color:#3d1a3d;outline:none;}
+.chat-footer input:focus{border-color:#6b2d6b;}
+.chat-footer input::placeholder{color:#b87aaa;}
+.chat-mic{background:none;border:none;cursor:pointer;padding:4px;border-radius:50%;display:flex;}
+.chat-mic svg{width:14px;height:14px;fill:#9b3d9b;}
+.chat-mic.listening svg{fill:#ff6b9d;animation:mic-pulse .7s infinite alternate;}
+.send-btn{width:28px;height:28px;border-radius:50%;background:var(--nc,#6b2d6b);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;}
+.send-btn svg{width:12px;height:12px;fill:#fff;}
+
+/* DOCS */
+.upload-zone{border:2px dashed #d8a8d0;border-radius:13px;padding:18px 12px;text-align:center;background:#fff;cursor:pointer;transition:all .2s;position:relative;}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#6b2d6b;background:#fdf0f8;}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-zone svg{width:28px;fill:#9b3d9b;display:block;margin:0 auto 7px;}
+.upload-zone p{font-size:10px;color:#3d1a3d;font-weight:700;}
+.upload-zone span{font-size:9px;color:#9a5a8a;}
+.upload-btn{display:inline-block;margin-top:9px;background:#6b2d6b;color:#fff;font-size:10px;padding:6px 16px;border-radius:20px;border:none;cursor:pointer;font-weight:700;}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.stat-card{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:8px 6px;text-align:center;}
+.stat-num{font-size:20px;font-weight:700;color:#6b2d6b;}
+.stat-lbl{font-size:8px;color:#9a5a8a;margin-top:1px;}
+
+/* GRID 3 ANALISIS */
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.ab-sm{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 6px;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ab-sm:hover{background:#fdf0f8;border-color:#9b3d9b;}
+.ab-sm:active{transform:scale(.96);}
+.ab-sm.off{opacity:.35;cursor:not-allowed;}
+.ab-sm.special{border-color:#9b3d9b;background:#f5e0f0;}
+.ab-sm-icon{font-size:16px;}
+.ab-sm-text{font-size:9px;color:#3d1a3d;font-weight:700;line-height:1.3;text-align:center;}
+
+/* DOC LIST */
+.doc-list{display:flex;flex-direction:column;gap:5px;}
+.doc-card{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:8px;}
+.doc-thumb{width:32px;height:38px;border-radius:6px;background:#f0d0ec;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;}
+.doc-thumb svg{width:16px;fill:#6b2d6b;}
+.doc-ext{position:absolute;bottom:2px;font-size:6px;font-weight:700;color:#6b2d6b;text-transform:uppercase;}
+.doc-info{flex:1;min-width:0;}
+.doc-name{font-size:10px;color:#3d1a3d;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-meta{font-size:8px;color:#9a5a8a;margin-top:1px;}
+.doc-pbar{height:2px;background:#f0d0ec;border-radius:2px;margin-top:4px;overflow:hidden;}
+.doc-pfill{height:100%;background:#6b2d6b;border-radius:2px;transition:width .5s;}
+.doc-acts{display:flex;gap:3px;flex-shrink:0;}
+.dact{background:none;border:.5px solid #d8a8d0;border-radius:6px;padding:3px 6px;font-size:8px;color:#6b2d6b;cursor:pointer;font-weight:700;}
+.dact:hover{background:#f0d0ec;}
+.dact.del{border-color:#f0a0c0;color:#8a1a3a;}
+.dact.del:hover{background:#ffe0ec;}
+.empty-st{text-align:center;padding:16px 10px;color:#b87aaa;font-size:10px;}
+.empty-st svg{width:30px;fill:#d8a8d0;margin:0 auto 8px;display:block;}
+
+/* SEARCH & FILTERS */
+.search-bar{background:#fff;border:.5px solid #d8a8d0;border-radius:22px;display:flex;align-items:center;padding:8px 13px;gap:7px;margin-bottom:10px;}
+.search-bar input{border:none;flex:1;outline:none;font-size:10px;color:#3d1a3d;background:transparent;}
+.search-bar input::placeholder{color:#b87aaa;}
+.search-bar svg{width:14px;fill:#6b2d6b;flex-shrink:0;}
+.src-card{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:border-color .15s;}
+.src-card:hover{border-color:#6b2d6b;background:#fdf8ff;}
+.sc-tag{font-size:8px;font-weight:700;color:#6b2d6b;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;}
+.sc-title{font-size:10px;color:#3d1a3d;font-weight:700;}
+.sc-sub{font-size:9px;color:#9a5a8a;margin-top:2px;}
+.hist-item{font-size:10px;color:#7a3a7a;padding:6px 0;border-bottom:.5px solid #f5e8f2;display:flex;align-items:center;gap:6px;cursor:pointer;transition:color .15s;}
+.hist-item:last-child{border-bottom:none;}
+.hist-item:hover{color:#3d1a3d;}
+.hist-item svg{width:10px;fill:#d8a8d0;flex-shrink:0;}
+.filter-row{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+.fbtn{font-size:10px;border:.5px solid #d8a8d0;color:#4a1a4a;background:#fff;border-radius:15px;padding:5px 10px;cursor:pointer;font-weight:600;transition:all .15s;}
+.fbtn.af{background:#6b2d6b;color:#fff;border-color:#6b2d6b;}
+.fbtn:hover:not(.af){background:#fdf0f8;}
+
+/* AUTORES */
+.tc{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:border-color .15s;}
+.tc:hover{border-color:#6b2d6b;}
+.th{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.ttag{font-size:8px;font-weight:700;padding:2px 6px;border-radius:8px;}
+.tdate{font-size:8px;color:#9a5a8a;}
+.ttitle{font-size:10px;color:#3d1a3d;font-weight:700;line-height:1.4;}
+.texc{font-size:9px;color:#7a3a7a;margin-top:3px;line-height:1.45;}
+
+/* PLANIFICADOR */
+.plan-card{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:10px 11px;margin-bottom:6px;}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.ptitle{font-size:11px;font-weight:700;color:#3d1a3d;}
+.pbadge{font-size:8px;padding:2px 7px;border-radius:8px;font-weight:700;}
+.pstep{display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#3d1a3d;margin-bottom:4px;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--ac,#f4a7d0);margin-top:3px;flex-shrink:0;}
+
+/* FLASHCARDS */
+.fc-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.fc-counter{font-size:10px;color:#9a5a8a;font-weight:700;}
+.fc-arrows{display:flex;gap:6px;}
+.fc-btn{background:#fff;border:.5px solid #d8a8d0;border-radius:8px;padding:4px 11px;font-size:10px;color:#3d1a3d;cursor:pointer;font-weight:700;}
+.fc-btn:hover{background:#fdf0f8;}
+.fc-card{background:#fff;border:.5px solid #d8a8d0;border-radius:13px;padding:14px;margin-bottom:8px;cursor:pointer;min-height:95px;transition:border-color .2s;}
+.fc-card:hover{border-color:#9b3d9b;}
+.fc-tag{font-size:8px;font-weight:700;color:#6b2d6b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.fc-q{font-size:11px;color:#3d1a3d;font-weight:700;line-height:1.45;}
+.fc-hint{font-size:8px;color:#b87aaa;margin-top:6px;}
+.fc-a{display:none;font-size:10px;color:#fff;font-weight:600;line-height:1.5;background:#6b2d6b;border-radius:9px;padding:9px;margin-top:9px;}
+.fc-a.show{display:block;}
+
+/* CUESTIONARIO */
+.qz-item{background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:10px 11px;margin-bottom:7px;}
+.qz-q{font-size:11px;color:#3d1a3d;font-weight:700;margin-bottom:7px;line-height:1.4;}
+.qz-opt{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:8px;cursor:pointer;transition:background .15s;margin-bottom:3px;}
+.qz-opt:last-child{margin-bottom:0;}
+.qz-opt:hover:not(.locked){background:#fdf0f8;}
+.qz-opt.correct{background:#e8f8ee;border:.5px solid #70c890;}
+.qz-opt.wrong{background:#ffeef5;border:.5px solid #e070a0;}
+.qz-opt.correct .qz-letter{background:#70c890;color:#fff;}
+.qz-opt.wrong .qz-letter{background:#e070a0;color:#fff;}
+.qz-letter{width:18px;height:18px;border-radius:50%;background:#f0d0ec;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#6b2d6b;flex-shrink:0;}
+.qz-text{font-size:10px;color:#3d1a3d;font-weight:500;}
+.qz-score{background:#6b2d6b;color:#fff;border-radius:11px;padding:11px;text-align:center;margin-bottom:8px;}
+.qz-score-num{font-size:24px;font-weight:700;color:#f4a7d0;}
+.qz-score-lbl{font-size:10px;color:#e8c0e0;margin-top:2px;}
+
+/* GEN BUTTON */
+.gen-btn{width:100%;background:#6b2d6b;color:#fff;border:none;border-radius:11px;padding:10px;font-size:10px;font-weight:700;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .2s;}
+.gen-btn:hover{opacity:.88;}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* OVERLAY & TOAST */
+.overlay{display:none;position:absolute;inset:0;background:rgba(253,245,251,.94);align-items:center;justify-content:center;flex-direction:column;gap:11px;z-index:10;}
+.overlay.show{display:flex;}
+.spin{width:28px;height:28px;border:3px solid #f0d0ec;border-top-color:#6b2d6b;border-radius:50%;animation:sp .8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ov-txt{font-size:11px;color:#6b2d6b;font-weight:700;}
+.toast{position:absolute;bottom:58px;left:12px;right:12px;background:#6b2d6b;color:#fff;font-size:10px;padding:8px 13px;border-radius:10px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;font-weight:600;}
+.toast.show{opacity:1;}
+</style>
+
+<div style="display:flex;justify-content:center;padding:1rem 0;">
+<div class="phone" id="phone" style="--nc:#6b2d6b;--ac:#f4a7d0">
+
+<!-- INDEX -->
+<div class="screen active" id="s-index">
+  <div class="nav">
+    <div><div class="nav-logo">SOF<span style="color:var(--ac,#f4a7d0)">-IA</span></div><div class="nav-sub" id="nav-sub">Didáctica General</div></div>
+    <div class="nav-tabs"><button class="nav-tab active">Dashboard</button><button class="nav-tab">Materias</button></div>
+  </div>
+  <div class="hero">
+    <div class="bot-wrap">
+      <div class="bot-ring"></div>
+      <svg viewBox="0 0 80 84" width="70" height="70" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="31" r="22" fill="#8b3a8b" stroke="#c070c0" stroke-width="2"/>
+        <ellipse cx="40" cy="20" rx="14" ry="8" fill="#a050a0" stroke="#c880c8" stroke-width="1"/>
+        <path d="M26 20 Q40 10 54 20" fill="#c070c0"/>
+        <path d="M28 18 Q40 8 52 18 Q46 14 40 13 Q34 14 28 18z" fill="#e090d0"/>
+        <rect x="18" y="26" width="7" height="14" rx="3.5" fill="#8b3a8b" stroke="#c070c0" stroke-width="1.5"/>
+        <rect x="55" y="26" width="7" height="14" rx="3.5" fill="#8b3a8b" stroke="#c070c0" stroke-width="1.5"/>
+        <circle cx="34" cy="31" r="4" fill="#3d1a3d" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="46" cy="31" r="4" fill="#3d1a3d" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="35" cy="30" r="1.3" fill="#f4a7d0"/>
+        <circle cx="47" cy="30" r="1.3" fill="#f4a7d0"/>
+        <path d="M35 38 Q40 41 45 38" fill="none" stroke="#f4a7d0" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="32" cy="34" r="2" fill="#ffcce0" opacity="0.5"/>
+        <circle cx="48" cy="34" r="2" fill="#ffcce0" opacity="0.5"/>
+        <rect x="29" y="51" width="22" height="13" rx="4" fill="#6b2060" stroke="#a050a0" stroke-width="1.5"/>
+        <path d="M36 51 L44 51 L42 58 L38 58 Z" fill="#c070c0"/>
+        <rect x="37" y="14" width="6" height="5" rx="2" fill="#a050a0"/>
+        <circle cx="40" cy="13" r="2.5" fill="#f4a7d0" stroke="#e8c9e0" stroke-width="1"/>
+        <path d="M25 52 Q16 56 18 64 Q22 70 28 67" fill="none" stroke="#a050a0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M55 52 Q64 56 62 64 Q58 70 52 67" fill="none" stroke="#a050a0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="18" cy="65" r="3" fill="#c070c0"/>
+        <circle cx="62" cy="65" r="3" fill="#c070c0"/>
+      </svg>
+    </div>
+    <h1>SOF<span class="h1a">-IA</span></h1>
+    <p class="hero-sub">AI-POWERED PEDAGOGICAL ASSISTANT</p>
+    <div class="ask-wrap">
+      <div class="ask-row">
+        <input id="hero-inp" type="text" placeholder="¿Qué quieres aprender hoy?"/>
+        <div class="ask-btns">
+          <button class="mic-btn" id="hero-mic"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 013 3v6a3 3 0 01-6 0V4a3 3 0 013-3zm-1 17.93V21h2v-2.07A7 7 0 0019 12h-2a5 5 0 01-10 0H5a7 7 0 006 6.93z"/></svg></button>
+          <button class="send-hero" id="hero-send"><svg viewBox="0 0 20 20"><path d="M2 10L18 2 12 18l-2-6z"/></svg></button>
+        </div>
+      </div>
+      <div class="mic-hint"><svg style="width:9px;height:9px;fill:rgba(255,255,255,.35)" viewBox="0 0 24 24"><path d="M12 1a3 3 0 013 3v6a3 3 0 01-6 0V4a3 3 0 013-3zm-1 17.93V21h2v-2.07A7 7 0 0019 12h-2a5 5 0 01-10 0H5a7 7 0 006 6.93z"/></svg><span>Toca el micrófono para hablar</span></div>
+      <div class="mic-status" id="hero-st"></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="slabel">Herramientas</div>
+    <div class="grid2">
+      <button class="tool-card" id="btn-chat">
+        <div class="tc-badge">IA</div>
+        <div class="tc-icon"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>
+        <div class="tc-name">Asistente IA</div>
+        <div class="tc-sub">Chat pedagógico</div>
+      </button>
+      <button class="tool-card" id="btn-docs">
+        <div class="tc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 2l5 5h-5V4z"/></svg></div>
+        <div class="tc-name">Textos</div>
+        <div class="tc-sub" id="tc-docs-sub">Subir y analizar</div>
+      </button>
+      <button class="tool-card" id="btn-research">
+        <div class="tc-icon"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zm-7 13c0-2.21 3.13-4 7-4s7 1.79 7 4v1H5v-1z"/></svg></div>
+        <div class="tc-name">Autores</div>
+        <div class="tc-sub">Teorías y corrientes</div>
+      </button>
+      <button class="tool-card" id="btn-plan">
+        <div class="tc-icon"><svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg></div>
+        <div class="tc-name">Planificador</div>
+        <div class="tc-sub">Diseñar actividades</div>
+      </button>
+    </div>
+    <div class="slabel">Materia activa</div>
+    <button class="mat-btn" id="mat-btn">
+      <div><div class="mat-name" id="mat-name">📚 Didáctica General</div><div class="mat-sub" id="mat-sub">Estrategias · 4 temas</div></div>
+      <div class="mat-chev">&#8964;</div>
+    </button>
+    <div class="mat-dd" id="mat-dd">
+      <div class="mo sel" data-v="didactica"><div class="mo-dot" style="background:#6b2d6b"></div><div><div class="mo-name">Didáctica General</div><div class="mo-desc">Estrategias · Evaluación · Planeación</div></div><div class="mo-ck">✓</div></div>
+      <div class="mo" data-v="psicoed"><div class="mo-dot" style="background:#2d4a8b"></div><div><div class="mo-name">Psicología Educativa</div><div class="mo-desc">Piaget · Vygotsky · Ausubel</div></div></div>
+      <div class="mo" data-v="curriculum"><div class="mo-dot" style="background:#1a5e3a"></div><div><div class="mo-name">Diseño Curricular</div><div class="mo-desc">Competencias · SEP · RIEMS</div></div></div>
+      <div class="mo" data-v="inclusion"><div class="mo-dot" style="background:#c07a10"></div><div><div class="mo-name">Educación Inclusiva</div><div class="mo-desc">NEE · Adaptaciones · DUA</div></div></div>
+      <div class="mo" data-v="tecnoed"><div class="mo-dot" style="background:#1a5e8b"></div><div><div class="mo-name">Tecnología Educativa</div><div class="mo-desc">TIC · Aula virtual · Recursos</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="s-chat">
+  <div class="nav"><button class="nav-back" id="bk-chat">&#8592;</button><div class="nav-center"><div class="t">Asistente Sof-IA</div><div class="s" id="chat-sub">Didáctica General · activo</div></div><div style="width:22px"></div></div>
+  <div class="chat-body" id="chat-msgs">
+    <div class="chat-pill" id="chat-pill">Didáctica General</div>
+    <div class="msg bot"><div class="ava">SI</div><div class="bubble">¡Hola! Soy Sof-IA 🌸 Tu asistente pedagógica con IA real. Escribe o habla para hacer tu consulta.</div></div>
+    <div class="qa-row">
+      <div class="qa-btn" onclick="enviarQA(this)">¿Qué es el aprendizaje significativo?</div>
+      <div class="qa-btn" onclick="enviarQA(this)">Estrategias constructivistas</div>
+      <div class="qa-btn" onclick="enviarQA(this)">ZDP de Vygotsky</div>
+    </div>
+  </div>
+  <div class="chat-footer">
+    <input type="text" id="chat-inp" placeholder="Escribe tu pregunta pedagógica..."/>
+    <button class="chat-mic" id="chat-mic"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 013 3v6a3 3 0 01-6 0V4a3 3 0 013-3zm-1 17.93V21h2v-2.07A7 7 0 0019 12h-2a5 5 0 01-10 0H5a7 7 0 006 6.93z"/></svg></button>
+    <button class="send-btn" id="chat-send"><svg viewBox="0 0 20 20"><path d="M2 10L18 2 12 18l-2-6z"/></svg></button>
+  </div>
+</div>
+
+<!-- TEXTOS / DOCS -->
+<div class="screen" id="s-docs">
+  <div class="nav"><button class="nav-back" id="bk-docs">&#8592;</button><div class="nav-center"><div class="t">Mis Textos</div><div class="s" id="docs-nav-sub">0 documentos</div></div><div style="width:22px"></div></div>
+  <div class="body">
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-inp" accept=".pdf,.doc,.docx,.txt" multiple/>
+      <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+      <p>Arrastra tus textos o lecturas aquí</p>
+      <span>PDF · DOC · TXT — múltiples archivos</span><br>
+      <button class="upload-btn" onclick="document.getElementById('file-inp').click();event.stopPropagation()">Seleccionar archivos</button>
+    </div>
+    <div style="margin:10px 0 7px">
+      <div class="slabel">Biblioteca</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">Total docs</div></div>
+        <div class="stat-card"><div class="stat-num" id="st-pdf">0</div><div class="stat-lbl">PDFs</div></div>
+        <div class="stat-card"><div class="stat-num" id="st-pags">0</div><div class="stat-lbl">Págs. est.</div></div>
+      </div>
+    </div>
+    <div class="slabel">Análisis pedagógico</div>
+    <div class="grid3">
+      <button class="ab-sm off" id="ab1" onclick="runAn('ideas principales del texto','Identificando ideas principales...')"><div class="ab-sm-icon">🎯</div><div class="ab-sm-text">Ideas principales</div></button>
+      <button class="ab-sm off" id="ab2" onclick="runAn('autores y corrientes pedagógicas relacionadas','Relacionando con autores...')"><div class="ab-sm-icon">🔗</div><div class="ab-sm-text">Relacionar autores</div></button>
+      <button class="ab-sm off" id="ab3" onclick="runAn('guía de lectura didáctica','Generando guía de lectura...')"><div class="ab-sm-icon">📝</div><div class="ab-sm-text">Guía de lectura</div></button>
+      <button class="ab-sm off" id="ab4" onclick="runAn('actividades didácticas derivadas','Proponiendo actividades...')"><div class="ab-sm-icon">💡</div><div class="ab-sm-text">Actividades</div></button>
+      <button class="ab-sm off special" id="ab5" onclick="goTo('s-docs','s-flash')"><div class="ab-sm-icon">🃏</div><div class="ab-sm-text">Flashcards</div></button>
+      <button class="ab-sm off special" id="ab6" onclick="goTo('s-docs','s-quiz')"><div class="ab-sm-icon">📝</div><div class="ab-sm-text">Cuestionario</div></button>
+    </div>
+    <div class="slabel" id="docs-lbl" style="display:none">Documentos cargados</div>
+    <div class="doc-list" id="doc-list"></div>
+    <div class="empty-st" id="empty-st"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 2l5 5h-5V4z"/></svg>Aún no hay textos.<br>¡Sube tu primera lectura!</div>
+  </div>
+  <div class="overlay" id="ov-docs"><div class="spin"></div><div class="ov-txt" id="ov-docs-txt">Analizando...</div></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="screen" id="s-flash">
+  <div class="nav"><button class="nav-back" id="bk-flash">&#8592;</button><div class="nav-center"><div class="t">Flashcards</div><div class="s">Repaso inteligente</div></div><div style="width:22px"></div></div>
+  <div class="body">
+    <button class="gen-btn" id="gen-flash-btn" onclick="generarFlashcards()">
+      <svg style="width:13px;height:13px;fill:#fff" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Generar flashcards con IA
+    </button>
+    <div id="flash-loading" style="display:none;text-align:center;padding:20px"><div class="spin" style="margin:0 auto 8px"></div><div style="font-size:10px;color:#9a5a8a">Creando tarjetas pedagógicas...</div></div>
+    <div id="flash-empty" style="text-align:center;padding:20px;color:#b87aaa;font-size:10px"><div style="font-size:30px;margin-bottom:8px">🃏</div>Carga un texto y genera<br>tus tarjetas de repaso con IA</div>
+    <div id="flash-content" style="display:none">
+      <div class="fc-nav">
+        <span class="fc-counter" id="fc-counter">1 / 5</span>
+        <div class="fc-arrows">
+          <button class="fc-btn" onclick="fcNav(-1)">&#8592;</button>
+          <button class="fc-btn" onclick="fcNav(1)">&#8594;</button>
+        </div>
+      </div>
+      <div id="fc-card-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CUESTIONARIO -->
+<div class="screen" id="s-quiz">
+  <div class="nav"><button class="nav-back" id="bk-quiz">&#8592;</button><div class="nav-center"><div class="t">Cuestionario</div><div class="s">Test de opción múltiple</div></div><div style="width:22px"></div></div>
+  <div class="body">
+    <button class="gen-btn" id="gen-quiz-btn" onclick="generarCuestionario()">
+      <svg style="width:13px;height:13px;fill:#fff" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      Generar cuestionario con IA
+    </button>
+    <div id="quiz-loading" style="display:none;text-align:center;padding:20px"><div class="spin" style="margin:0 auto 8px"></div><div style="font-size:10px;color:#9a5a8a">Creando preguntas pedagógicas...</div></div>
+    <div id="quiz-empty" style="text-align:center;padding:20px;color:#b87aaa;font-size:10px"><div style="font-size:30px;margin-bottom:8px">📝</div>Carga un texto y genera<br>un test de opción múltiple con IA</div>
+    <div id="quiz-content" style="display:none">
+      <div id="quiz-score" class="qz-score"><div class="qz-score-num" id="quiz-pts">0/0</div><div class="qz-score-lbl">Respuestas correctas</div></div>
+      <div id="quiz-list"></div>
+      <button class="gen-btn" id="quiz-retry" style="display:none" onclick="generarCuestionario()">Nuevo cuestionario</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTORES -->
+<div class="screen" id="s-research">
+  <div class="nav"><button class="nav-back" id="bk-research">&#8592;</button><div class="nav-center"><div class="t">Autores y Teorías</div><div class="s">Corrientes · Enfoques</div></div><div style="width:22px"></div></div>
+  <div class="body">
+    <div class="search-bar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" placeholder="Ej: Constructivismo, Freire, DUA..."></div>
+    <div class="filter-row"><button class="fbtn af">Todos</button><button class="fbtn">Cognitivos</button><button class="fbtn">Sociales</button><button class="fbtn">Críticos</button></div>
+    <div class="slabel">Autores destacados</div>
+    <div class="tc" onclick="enviar('Explícame la teoría del desarrollo cognitivo de Jean Piaget y sus etapas')"><div class="th"><span class="ttag" style="background:#f0d0ec;color:#4a1a4a">Constructivismo · Cognitivo</span><span class="tdate">Clásico</span></div><div class="ttitle">JEAN PIAGET — Teoría del desarrollo cognitivo</div><div class="texc">Etapas del desarrollo: sensoriomotora, preoperacional, concretas y formales...</div></div>
+    <div class="tc" onclick="enviar('Explícame la Zona de Desarrollo Próximo de Vygotsky y cómo aplicarla en el aula')"><div class="th"><span class="ttag" style="background:#e6f1fb;color:#0c447c">Sociocultural · Constructivismo</span><span class="tdate">Clásico</span></div><div class="ttitle">LEV VYGOTSKY — Zona de Desarrollo Próximo</div><div class="texc">El aprendizaje ocurre en la interacción social antes de internalizarse individualmente...</div></div>
+    <div class="tc" onclick="enviar('Explícame la pedagogía del oprimido de Paulo Freire y la educación problematizadora')"><div class="th"><span class="ttag" style="background:#eaf3de;color:#27500a">Crítico · Emancipador</span><span class="tdate">Contemporáneo</span></div><div class="ttitle">PAULO FREIRE — Pedagogía del oprimido</div><div class="texc">La educación bancaria vs. la educación problematizadora como práctica de libertad...</div></div>
+    <div class="tc" onclick="enviar('Explícame el aprendizaje significativo de Ausubel y los organizadores previos')"><div class="th"><span class="ttag" style="background:#faeeda;color:#633806">Cognitivismo · Aprendizaje</span><span class="tdate">Clásico</span></div><div class="ttitle">DAVID AUSUBEL — Aprendizaje significativo</div><div class="texc">El conocimiento nuevo se ancla en los saberes previos del estudiante para ser duradero...</div></div>
+    <div class="slabel">Búsquedas recientes</div>
+    <div style="background:#fff;border:.5px solid #d8a8d0;border-radius:10px;padding:5px 11px">
+      <div class="hist-item" onclick="enviar('Ausubel aprendizaje significativo y organizadores previos')"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l4 4 4-4H6a7 7 0 117 7 7 7 0 01-6.32-4H4.61A9 9 0 1013 3z"/></svg>Ausubel aprendizaje significativo</div>
+      <div class="hist-item" onclick="enviar('Diseño Universal para el Aprendizaje DUA principios y aplicación')"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l4 4 4-4H6a7 7 0 117 7 7 7 0 01-6.32-4H4.61A9 9 0 1013 3z"/></svg>Diseño Universal para el Aprendizaje</div>
+      <div class="hist-item" onclick="enviar('Taxonomía de Bloom revisada 2001 por Anderson y Krathwohl')"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l4 4 4-4H6a7 7 0 117 7 7 7 0 01-6.32-4H4.61A9 9 0 1013 3z"/></svg>Bloom taxonomía revisada 2001</div>
+    </div>
+  </div>
+</div>
+
+<!-- PLANIFICADOR -->
+<div class="screen" id="s-plan">
+  <div class="nav"><button class="nav-back" id="bk-plan">&#8592;</button><div class="nav-center"><div class="t">Planificador</div><div class="s">Actividades · Secuencias · Evaluación</div></div><div style="width:22px"></div></div>
+  <div class="body">
+    <div class="search-bar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" placeholder="Ej: Actividad colaborativa para primaria..."></div>
+    <div class="filter-row"><button class="fbtn af">Todas</button><button class="fbtn">Inicio</button><button class="fbtn">Desarrollo</button><button class="fbtn">Cierre</button></div>
+    <div class="slabel">Actividades recientes</div>
+    <div class="plan-card"><div class="ph"><div class="ptitle">Mapa conceptual colaborativo</div><span class="pbadge" style="background:#f0d0ec;color:#4a1a4a">Desarrollo</span></div><div class="pstep"><div class="pdot"></div>Formar equipos de 3-4 personas</div><div class="pstep"><div class="pdot"></div>Leer el texto asignado (15 min)</div><div class="pstep"><div class="pdot"></div>Construir el mapa en conjunto</div><div class="pstep"><div class="pdot"></div>Presentar y retroalimentar al grupo</div></div>
+    <div class="plan-card"><div class="ph"><div class="ptitle">Lluvia de ideas — activación</div><span class="pbadge" style="background:#eaf3de;color:#27500a">Inicio</span></div><div class="pstep"><div class="pdot"></div>Lanzar pregunta detonadora</div><div class="pstep"><div class="pdot"></div>Registrar todas las ideas sin filtrar</div><div class="pstep"><div class="pdot"></div>Categorizar y conectar con el tema</div></div>
+    <div class="plan-card"><div class="ph"><div class="ptitle">Rúbrica de evaluación</div><span class="pbadge" style="background:#e6f1fb;color:#0c447c">Cierre</span></div><div class="pstep"><div class="pdot"></div>Definir criterios con el grupo</div><div class="pstep"><div class="pdot"></div>Niveles: excelente / suficiente / básico</div><div class="pstep"><div class="pdot"></div>Autoevaluación y coevaluación</div></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-main"><div class="spin"></div><div class="ov-txt" id="ov-main-txt"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+</div>
+
+<script>
+var PHONE=document.getElementById('phone');
+var MATERIAS={
+  didactica:  {name:'📚 Didáctica General',    sub:'Estrategias · 4 temas',  nc:'#6b2d6b',ac:'#f4a7d0',ctx:'didáctica general, estrategias de enseñanza, evaluación y planeación educativa'},
+  psicoed:    {name:'🧠 Psicología Educativa',  sub:'Desarrollo · 5 temas',   nc:'#2d3a8b',ac:'#7bc8ff',ctx:'psicología educativa, teorías del aprendizaje de Piaget, Vygotsky y Ausubel'},
+  curriculum: {name:'📋 Diseño Curricular',     sub:'Planes · 3 temas',       nc:'#1a5e3a',ac:'#5dcaa5',ctx:'diseño curricular, competencias educativas, planes de estudio SEP y RIEMS'},
+  inclusion:  {name:'🌈 Educación Inclusiva',   sub:'NEE · 3 temas',          nc:'#5e3a00',ac:'#ef9f27',ctx:'educación inclusiva, necesidades educativas especiales, adaptaciones curriculares y DUA'},
+  tecnoed:    {name:'💻 Tecnología Educativa',  sub:'TIC · 4 temas',          nc:'#0a3a5e',ac:'#5b8dee',ctx:'tecnología educativa, TIC en el aula, recursos digitales y entornos virtuales de aprendizaje'}
+};
+var SUGGESTIONS={
+  didactica:  ['¿Qué es el aprendizaje significativo?','Estrategias constructivistas','ZDP de Vygotsky'],
+  psicoed:    ['Teoría de Piaget explicada','Aprendizaje por descubrimiento','Andamiaje en el aula'],
+  curriculum: ['¿Qué son las competencias?','Modelo por competencias SEP','Diseño por objetivos'],
+  inclusion:  ['¿Qué es el DUA?','Adaptaciones curriculares','Atención a NEE'],
+  tecnoed:    ['Herramientas TIC para el aula','Clase invertida (flipped)','Gamificación educativa']
+};
+var currentMateria='didactica';
+var chatHistory=[];
+var DOCS=[];
+var PAGES={pdf:12,doc:8,docx:8,txt:4};
+var isWaiting=false;
+var flashcards=[];
+var fcIndex=0;
+var quizAnswered=0,quizCorrect=0,quizTotal=0;
+
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2400);}
+function goTo(a,b){document.getElementById(a).classList.remove('active');document.getElementById(b).classList.add('active');}
+
+function setMateria(v){
+  var m=MATERIAS[v];if(!m)return;
+  currentMateria=v;
+  PHONE.style.setProperty('--nc',m.nc);
+  PHONE.style.setProperty('--ac',m.ac);
+  document.getElementById('mat-name').textContent=m.name;
+  document.getElementById('mat-sub').textContent=m.sub;
+  var lbl=m.name.replace(/^[^\s]+\s/,'');
+  document.getElementById('nav-sub').textContent=lbl;
+  document.getElementById('chat-sub').textContent=lbl+' · activo';
+  document.getElementById('chat-pill').textContent=lbl;
+  document.querySelectorAll('.mo').forEach(function(el){
+    el.classList.remove('sel');
+    var ck=el.querySelector('.mo-ck');if(ck)ck.remove();
+    if(el.dataset.v===v){el.classList.add('sel');var d=document.createElement('div');d.className='mo-ck';d.textContent='✓';el.appendChild(d);}
+  });
+  var qas=document.querySelectorAll('.qa-btn');
+  var sg=SUGGESTIONS[v]||[];
+  qas.forEach(function(btn,i){if(sg[i])btn.textContent=sg[i];});
+}
+
+document.getElementById('mat-btn').addEventListener('click',function(){document.getElementById('mat-dd').classList.toggle('open');this.classList.toggle('open');});
+document.querySelectorAll('.mo').forEach(function(el){el.addEventListener('click',function(){setMateria(this.dataset.v);document.getElementById('mat-dd').classList.remove('open');document.getElementById('mat-btn').classList.remove('open');});});
+
+document.getElementById('btn-chat').addEventListener('click',function(){goTo('s-index','s-chat');});
+document.getElementById('bk-chat').addEventListener('click',function(){goTo('s-chat','s-index');});
+document.getElementById('btn-docs').addEventListener('click',function(){goTo('s-index','s-docs');});
+document.getElementById('bk-docs').addEventListener('click',function(){goTo('s-docs','s-index');});
+document.getElementById('btn-research').addEventListener('click',function(){goTo('s-index','s-research');});
+document.getElementById('bk-research').addEventListener('click',function(){goTo('s-research','s-index');});
+document.getElementById('btn-plan').addEventListener('click',function(){goTo('s-index','s-plan');});
+document.getElementById('bk-plan').addEventListener('click',function(){goTo('s-plan','s-index');});
+document.getElementById('bk-flash').addEventListener('click',function(){goTo('s-flash','s-docs');});
+document.getElementById('bk-quiz').addEventListener('click',function(){goTo('s-quiz','s-docs');});
+
+document.querySelectorAll('.filter-row').forEach(function(row){row.querySelectorAll('.fbtn').forEach(function(b){b.addEventListener('click',function(){row.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('af');});this.classList.add('af');});});});
+
+/* CHAT */
+function addMsg(txt,role,isError){
+  var cb=document.getElementById('chat-msgs');
+  var t=cb.querySelector('.typ-msg');if(t)t.remove();
+  var m=document.createElement('div');m.className='msg '+(role==='bot'?'bot':'user');
+  if(isError){m.innerHTML='<div class="ava">SI</div><div class="err-bubble">⚠️ '+txt+'</div>';}
+  else{m.innerHTML='<div class="ava">'+(role==='bot'?'SI':'TÚ')+'</div><div class="bubble">'+txt.replace(/\n/g,'<br>')+'</div>';}
+  cb.appendChild(m);cb.scrollTop=cb.scrollHeight;
+}
+function showTyping(){
+  var cb=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg bot typ-msg';
+  d.innerHTML='<div class="ava">SI</div><div class="typing"><span></span><span></span><span></span></div>';
+  cb.appendChild(d);cb.scrollTop=cb.scrollHeight;
+}
+function setLock(locked){
+  isWaiting=locked;
+  ['chat-inp','chat-send','hero-inp','hero-send'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=locked;});
+}
+
+async function askAI(userText){
+  if(isWaiting||!userText.trim())return;
+  var m=MATERIAS[currentMateria];
+  chatHistory.push({role:'user',content:userText});
+  setLock(true);showTyping();
+  var sys='Eres Sof-IA, una asistente pedagógica con IA amigable, cálida y experta en '+m.ctx+'. Responde en español, de forma clara y breve (máximo 5 oraciones), con tono accesible para estudiantes y docentes. Usa ejemplos prácticos cuando sea posible. Escribe texto plano sin markdown ni asteriscos.';
+  try{
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:chatHistory})});
+    var data=await resp.json();
+    if(data.content&&data.content[0]&&data.content[0].text){
+      var reply=data.content[0].text;
+      chatHistory.push({role:'assistant',content:reply});
+      addMsg(reply,'bot');
+    }else{throw new Error(data.error?data.error.message:'Sin respuesta');}
+  }catch(e){
+    chatHistory.pop();
+    addMsg(e.message&&e.message.length<140?e.message:'Error de conexión. Intenta de nuevo.','bot',true);
+  }
+  setLock(false);document.getElementById('chat-inp').focus();
+}
+
+function enviar(txt){
+  txt=(txt||'').trim();if(!txt||isWaiting)return;
+  goTo('s-index','s-chat');
+  addMsg(txt,'user');
+  document.getElementById('hero-inp').value='';
+  document.getElementById('chat-inp').value='';
+  askAI(txt);
+}
+function enviarQA(btn){enviar(btn.textContent);}
+
+document.getElementById('hero-send').addEventListener('click',function(){enviar(document.getElementById('hero-inp').value);});
+document.getElementById('hero-inp').addEventListener('keydown',function(e){if(e.key==='Enter')enviar(this.value);});
+document.getElementById('chat-send').addEventListener('click',function(){enviar(document.getElementById('chat-inp').value);});
+document.getElementById('chat-inp').addEventListener('keydown',function(e){if(e.key==='Enter')enviar(this.value);});
+
+/* DOCS */
+function fmtSz(b){return b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB';}
+function updateDocs(){
+  var tot=DOCS.length,pdfs=DOCS.filter(function(d){return d.ext==='pdf';}).length,pgs=DOCS.reduce(function(a,d){return a+(PAGES[d.ext]||6);},0);
+  document.getElementById('st-total').textContent=tot;
+  document.getElementById('st-pdf').textContent=pdfs;
+  document.getElementById('st-pags').textContent=pgs;
+  document.getElementById('docs-nav-sub').textContent=tot+' documento'+(tot!==1?'s':'');
+  document.getElementById('tc-docs-sub').textContent=tot>0?tot+' doc'+(tot!==1?'s':''):'Subir y analizar';
+  document.getElementById('empty-st').style.display=tot===0?'block':'none';
+  document.getElementById('docs-lbl').style.display=tot===0?'none':'block';
+  ['ab1','ab2','ab3','ab4','ab5','ab6'].forEach(function(id){var el=document.getElementById(id);if(el){if(tot>0)el.classList.remove('off');else el.classList.add('off');}});
+}
+function renderDoc(doc){
+  var list=document.getElementById('doc-list'),card=document.createElement('div');
+  card.className='doc-card';card.id='dc-'+doc.id;
+  card.innerHTML='<div class="doc-thumb"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 2l5 5h-5V4z"/></svg><span class="doc-ext">'+doc.ext+'</span></div>'
+    +'<div class="doc-info"><div class="doc-name">'+doc.name+'</div><div class="doc-meta">'+fmtSz(doc.size)+' · ~'+(PAGES[doc.ext]||6)+' págs. · '+doc.time+'</div><div class="doc-pbar"><div class="doc-pfill" style="width:0%" id="pf-'+doc.id+'"></div></div></div>'
+    +'<div class="doc-acts"><button class="dact" onclick="anaDoc(\''+doc.id+'\')">Analizar</button><button class="dact del" onclick="delDoc(\''+doc.id+'\')">✕</button></div>';
+  list.appendChild(card);
+  setTimeout(function(){var pf=document.getElementById('pf-'+doc.id);if(pf)pf.style.width='100%';},80);
+}
+function delDoc(id){DOCS=DOCS.filter(function(d){return d.id!==id;});var c=document.getElementById('dc-'+id);if(c)c.remove();updateDocs();toast('Documento eliminado');}
+function anaDoc(id){
+  var d=DOCS.find(function(x){return x.id===id;});if(!d)return;
+  var ov=document.getElementById('ov-docs');document.getElementById('ov-docs-txt').textContent='Analizando '+d.name+'...';
+  ov.classList.add('show');
+  setTimeout(function(){ov.classList.remove('show');goTo('s-docs','s-chat');
+    enviar('Analiza pedagógicamente el texto "'+d.name+'". Identifica: ideas principales, autores o corrientes relacionadas, conceptos clave y una actividad didáctica que se pueda derivar de su contenido.');
+  },1200);
+}
+function runAn(tipo,msg){
+  if(DOCS.length===0){toast('⚠️ Primero carga un texto');return;}
+  var ov=document.getElementById('ov-docs');document.getElementById('ov-docs-txt').textContent=msg;
+  ov.classList.add('show');
+  var nombres=DOCS.map(function(d){return d.name;}).join(', ');
+  setTimeout(function(){ov.classList.remove('show');goTo('s-docs','s-chat');
+    enviar('Tengo cargados estos textos: '+nombres+'. Por favor ayúdame a identificar '+tipo+' desde una perspectiva pedagógica.');
+  },1200);
+}
+
+document.getElementById('file-inp').addEventListener('change',function(){handleFiles(this.files);this.value='';});
+var uz=document.getElementById('upload-zone');
+uz.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag-over');});
+uz.addEventListener('dragleave',function(){this.classList.remove('drag-over');});
+uz.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag-over');handleFiles(e.dataTransfer.files);});
+function handleFiles(files){
+  var added=0;
+  Array.from(files).forEach(function(f){
+    var ext=f.name.split('.').pop().toLowerCase();
+    if(!['pdf','doc','docx','txt'].includes(ext))return;
+    var doc={id:'d'+Date.now()+'_'+Math.random().toString(36).slice(2,5),name:f.name,size:f.size,ext:ext,time:'Ahora mismo'};
+    DOCS.push(doc);renderDoc(doc);added++;
+  });
+  if(added>0){updateDocs();toast('✓ '+added+' archivo'+(added!==1?'s':'')+' cargado'+(added!==1?'s':''));}
+  else toast('⚠️ Solo PDF, DOC, DOCX o TXT');
+}
+
+/* FLASHCARDS */
+function fcRender(){
+  var wrap=document.getElementById('fc-card-wrap');
+  var card=flashcards[fcIndex];if(!card)return;
+  document.getElementById('fc-counter').textContent=(fcIndex+1)+' / '+flashcards.length;
+  wrap.innerHTML='<div class="fc-card" onclick="fcFlip()"><div class="fc-tag">'+card.tag+'</div><div class="fc-q">'+card.q+'</div><div class="fc-hint" id="fc-hint">Toca para ver la respuesta ↓</div><div class="fc-a" id="fc-ans">'+card.a+'</div></div>';
+}
+function fcFlip(){
+  var ans=document.getElementById('fc-ans'),hint=document.getElementById('fc-hint');
+  if(ans.classList.contains('show')){ans.classList.remove('show');hint.style.display='block';}
+  else{ans.classList.add('show');hint.style.display='none';}
+}
+function fcNav(dir){fcIndex=(fcIndex+dir+flashcards.length)%flashcards.length;fcRender();}
+
+async function generarFlashcards(){
+  if(DOCS.length===0){toast('⚠️ Primero carga un texto');return;}
+  var btn=document.getElementById('gen-flash-btn');btn.disabled=true;
+  document.getElementById('flash-empty').style.display='none';
+  document.getElementById('flash-content').style.display='none';
+  document.getElementById('flash-loading').style.display='block';
+  var nombres=DOCS.map(function(d){return d.name;}).join(', ');
+  var m=MATERIAS[currentMateria];
+  var sys='Eres Sof-IA, asistente pedagógica. Genera exactamente 5 flashcards de repaso en JSON sobre '+m.ctx+' basadas en textos llamados: '+nombres+'. Responde SOLO con JSON válido, sin markdown. Formato: [{"tag":"Tema","q":"Pregunta pedagógica","a":"Respuesta concisa y clara"}]';
+  try{
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:'Genera las flashcards sobre los textos cargados.'}]})});
+    var data=await resp.json();
+    var txt=data.content[0].text.trim().replace(/```json|```/g,'').trim();
+    var i1=txt.indexOf('['),i2=txt.lastIndexOf(']');
+    if(i1>=0&&i2>i1)txt=txt.slice(i1,i2+1);
+    flashcards=JSON.parse(txt);fcIndex=0;
+    document.getElementById('flash-loading').style.display='none';
+    document.getElementById('flash-content').style.display='block';
+    fcRender();
+  }catch(e){
+    document.getElementById('flash-loading').style.display='none';
+    document.getElementById('flash-empty').style.display='block';
+    document.getElementById('flash-empty').innerHTML='<div style="font-size:28px;margin-bottom:8px">⚠️</div>Error al generar. Intenta de nuevo.';
+    toast('Error al generar flashcards');
+  }
+  btn.disabled=false;
+}
+
+/* CUESTIONARIO */
+async function generarCuestionario(){
+  if(DOCS.length===0){toast('⚠️ Primero carga un texto');return;}
+  var btn=document.getElementById('gen-quiz-btn');btn.disabled=true;
+  document.getElementById('quiz-empty').style.display='none';
+  document.getElementById('quiz-content').style.display='none';
+  document.getElementById('quiz-loading').style.display='block';
+  document.getElementById('quiz-retry').style.display='none';
+  quizAnswered=0;quizCorrect=0;
+  var nombres=DOCS.map(function(d){return d.name;}).join(', ');
+  var m=MATERIAS[currentMateria];
+  var sys='Eres Sof-IA, asistente pedagógica. Genera exactamente 4 preguntas de opción múltiple sobre '+m.ctx+' basadas en textos llamados: '+nombres+'. Responde SOLO con JSON válido, sin markdown. Formato: [{"q":"Pregunta","opts":["A) opción","B) opción","C) opción","D) opción"],"correct":0}] donde correct es el índice 0-3 de la respuesta correcta.';
+  try{
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:sys,messages:[{role:'user',content:'Genera el cuestionario sobre los textos cargados.'}]})});
+    var data=await resp.json();
+    var txt=data.content[0].text.trim().replace(/```json|```/g,'').trim();
+    var i1=txt.indexOf('['),i2=txt.lastIndexOf(']');
+    if(i1>=0&&i2>i1)txt=txt.slice(i1,i2+1);
+    var qs=JSON.parse(txt);quizTotal=qs.length;
+    document.getElementById('quiz-loading').style.display='none';
+    document.getElementById('quiz-content').style.display='block';
+    document.getElementById('quiz-score').style.display='none';
+    var list=document.getElementById('quiz-list');list.innerHTML='';
+    qs.forEach(function(q,qi){
+      var item=document.createElement('div');item.className='qz-item';
+      var html='<div class="qz-q">'+(qi+1)+'. '+q.q+'</div>';
+      q.opts.forEach(function(opt,oi){
+        html+='<div class="qz-opt" data-oi="'+oi+'" data-correct="'+q.correct+'" onclick="quizSelect(this)"><div class="qz-letter">'+['A','B','C','D'][oi]+'</div><div class="qz-text">'+opt.replace(/^[A-D]\)\s*/,'')+'</div></div>';
+      });
+      item.innerHTML=html;list.appendChild(item);
+    });
+  }catch(e){
+    document.getElementById('quiz-loading').style.display='none';
+    document.getElementById('quiz-empty').style.display='block';
+    document.getElementById('quiz-empty').innerHTML='<div style="font-size:28px;margin-bottom:8px">⚠️</div>Error al generar. Intenta de nuevo.';
+    toast('Error al generar cuestionario');
+  }
+  btn.disabled=false;
+}
+
+function quizSelect(el){
+  var correct=parseInt(el.dataset.correct);
+  var item=el.closest('.qz-item');
+  if(item.querySelector('.locked'))return;
+  var opts=item.querySelectorAll('.qz-opt');
+  opts.forEach(function(o,i){
+    o.classList.add('locked');
+    if(i===correct)o.classList.add('correct');
+    else if(o===el)o.classList.add('wrong');
+  });
+  if(parseInt(el.dataset.oi)===correct)quizCorrect++;
+  quizAnswered++;
+  if(quizAnswered===quizTotal){
+    document.getElementById('quiz-pts').textContent=quizCorrect+'/'+quizTotal;
+    document.getElementById('quiz-score').style.display='block';
+    document.getElementById('quiz-retry').style.display='flex';
+  }
+}
+
+/* SPEECH */
+function setupSpeech(micEl,inputEl,statusEl){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){micEl.addEventListener('click',function(){if(statusEl){statusEl.textContent='⚠️ Sin soporte de voz';setTimeout(function(){statusEl.textContent='';},2400);}});return;}
+  var rec=new SR();rec.lang='es-MX';rec.interimResults=true;var on=false;
+  rec.onstart=function(){on=true;micEl.classList.add('listening');if(statusEl)statusEl.textContent='🎙️ Escuchando...';};
+  rec.onresult=function(e){inputEl.value=Array.from(e.results).map(function(r){return r[0].transcript;}).join('');if(statusEl&&e.results[e.results.length-1].isFinal)statusEl.textContent='✓ Capturado — presiona enviar';};
+  rec.onerror=function(e){micEl.classList.remove('listening');on=false;if(statusEl){statusEl.textContent='❌ '+(e.error==='not-allowed'?'Permite el micrófono':'Error');setTimeout(function(){statusEl.textContent='';},2400);}};
+  rec.onend=function(){on=false;micEl.classList.remove('listening');if(statusEl)setTimeout(function(){statusEl.textContent='';},1500);};
+  micEl.addEventListener('click',function(){if(on)rec.stop();else try{rec.start();}catch(e){}});
+}
+setupSpeech(document.getElementById('hero-mic'),document.getElementById('hero-inp'),document.getElementById('hero-st'));
+setupSpeech(document.getElementById('chat-mic'),document.getElementById('chat-inp'),null);
+updateDocs();
+</script>
+</body>
+</html>
